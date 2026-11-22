@@ -21,8 +21,8 @@
     --accent-muted: #8C7355;
     
     --text-primary: #FAF7F2;
-    --text-secondary: #BAACA0;
-    --text-muted: #84766A;
+    --text-secondary: #E5DDD5;
+    --text-muted: #D1C7BD;
 
     --status-paid-bg: rgba(16, 185, 129, 0.12);
     --status-paid-text: #34D399;
@@ -53,6 +53,28 @@ body {
     line-height: 1.5;
     min-height: 100vh;
     overflow-x: hidden;
+}
+
+/* Typography & Contrast Overrides (Ensures full visibility on dark backgrounds) */
+.fs-7 { font-size: 0.84rem !important; }
+.fs-8 { font-size: 0.74rem !important; }
+
+.text-muted,
+.form-text,
+.form-text.text-muted {
+    color: var(--text-muted) !important;
+}
+
+.text-secondary {
+    color: var(--text-secondary) !important;
+}
+
+.card-custom p.text-muted,
+.card-custom span.text-muted,
+.card-custom div.text-muted,
+.card-custom td.text-muted,
+.table-custom td.text-muted {
+    color: #D6CCC2 !important;
 }
 
 /* Scrollbar */

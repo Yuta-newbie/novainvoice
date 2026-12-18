@@ -4,18 +4,21 @@
 {% block page_subtitle %}Manage retail, wholesale, and corporate client profiles{% endblock %}
 
 {% block content %}
+<!-- Top Filter & Action Toolbar -->
 <div class="card-custom mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <!-- Search Form -->
+        <!-- Customer Search Form -->
         <form method="GET" action="{{ url_for('customers.list_customers') }}" class="d-flex gap-2 flex-grow-1" style="max-width: 450px;">
             <input type="text" name="search" class="form-control-custom" placeholder="Search by name, phone, email, or GSTIN..." value="{{ search }}">
+            <!-- Button: Submit Customer Search -->
             <button type="submit" class="btn-outline-custom">Search</button>
             {% if search %}
+                <!-- Button: Reset Customer Search Filter -->
                 <a href="{{ url_for('customers.list_customers') }}" class="btn-outline-custom">Clear</a>
             {% endif %}
         </form>
 
-        <!-- Add Customer Button -->
+        <!-- Button: Open Add Customer Form -->
         <a href="{{ url_for('customers.add_customer') }}" class="btn-primary-custom">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             <span>Add New Customer</span>
@@ -66,8 +69,11 @@
                     <td class="fw-semibold">{{ c['total_spent'] | currency }}</td>
                     <td class="text-end">
                         <div class="d-inline-flex gap-1">
+                            <!-- Button: View Customer Profile & Purchase History -->
                             <a href="{{ url_for('customers.view_customer', customer_id=c['customer_id']) }}" class="btn-outline-custom py-1 px-2 fs-8">Profile</a>
+                            <!-- Button: Open Edit Customer Form -->
                             <a href="{{ url_for('customers.edit_customer', customer_id=c['customer_id']) }}" class="btn-outline-custom py-1 px-2 fs-8">Edit</a>
+                            <!-- Button: Delete Customer (blocked if invoices exist) -->
                             <form method="POST" action="{{ url_for('customers.delete_customer', customer_id=c['customer_id']) }}" onsubmit="return confirmAction('Are you sure you want to delete this customer?');" class="d-inline">
                                 <button type="submit" class="btn-danger-custom py-1 px-2 fs-8">Delete</button>
                             </form>

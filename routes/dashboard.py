@@ -1,3 +1,6 @@
+# =============================================================================
+# Dashboard Routes - Home Overview, KPI Metrics & ML Snapshot
+# =============================================================================
 from datetime import datetime
 from flask import Blueprint, render_template
 from database.db import get_db
@@ -5,8 +8,10 @@ from utils.ml_model import load_sales_model
 
 dashboard_bp = Blueprint('dashboard', __name__)
 
+# Route: '/' -> Triggered when opening home page or clicking "Dashboard" in sidebar
 @dashboard_bp.route('/', methods=['GET'])
 def index():
+    """Fetches real-time KPI counts, recent invoices, low-stock alerts, and ML forecast preview."""
     conn = get_db()
     try:
         cursor = conn.cursor()

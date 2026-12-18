@@ -1,11 +1,16 @@
+# =============================================================================
+# Customer Management Routes - Directory, Add, Edit, Delete & Profile View
+# =============================================================================
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from database.db import get_db
 from utils.validators import validate_phone, validate_email, validate_gstin
 
 customers_bp = Blueprint('customers', __name__, url_prefix='/customers')
 
+# Route: '/customers/' -> Triggered by sidebar "Customers" link & "Search" button
 @customers_bp.route('/', methods=['GET'])
 def list_customers():
+    """Displays searchable directory of all registered customers with invoice totals."""
     search = request.args.get('search', '').strip()
     conn = get_db()
     try:
@@ -36,8 +41,10 @@ def list_customers():
     finally:
         conn.close()
 
+# Route: '/customers/add' -> Triggered by "Add New Customer" button & form submit
 @customers_bp.route('/add', methods=['GET', 'POST'])
 def add_customer():
+    """Validates customer fields (phone, email, GSTIN) and inserts a new client record."""
     if request.method == 'POST':
         name = request.form.get('name', '').strip()
         phone = request.form.get('phone', '').strip()
@@ -84,8 +91,10 @@ def add_customer():
 
     return render_template('customer_form.html', action='Add', customer={})
 
+# Route: '/customers/edit/<id>' -> Triggered by "Edit" button in customer list/profile
 @customers_bp.route('/edit/<int:customer_id>', methods=['GET', 'POST'])
 def edit_customer(customer_id):
+    """Loads existing customer details and updates modified fields after validation."""
     conn = get_db()
     try:
         cursor = conn.cursor()
@@ -135,8 +144,10 @@ def edit_customer(customer_id):
     finally:
         conn.close()
 
+# Route: '/customers/delete/<id>' -> Triggered by "Delete" button (preserves invoice history)
 @customers_bp.route('/delete/<int:customer_id>', methods=['POST'])
 def delete_customer(customer_id):
+    """Deletes a customer only if no historical invoices reference them."""
     conn = get_db()
     try:
         cursor = conn.cursor()
@@ -156,8 +167,10 @@ def delete_customer(customer_id):
         conn.close()
     return redirect(url_for('customers.list_customers'))
 
+# Route: '/customers/view/<id>' -> Triggered by "Profile" button or clicking customer name
 @customers_bp.route('/view/<int:customer_id>', methods=['GET'])
 def view_customer(customer_id):
+    """Shows individual customer details, total spend, and past invoice history."""
     conn = get_db()
     try:
         cursor = conn.cursor()
@@ -184,8 +197,10 @@ def view_customer(customer_id):
     finally:
         conn.close()
 
+# Route: '/customers/api/search' -> JSON API endpoint for customer lookup
 @customers_bp.route('/api/search', methods=['GET'])
 def api_search_customers():
+    """Returns matching customer records as JSON for dynamic search dropdowns."""
     query = request.args.get('q', '').strip()
     conn = get_db()
     try:

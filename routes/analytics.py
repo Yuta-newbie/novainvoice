@@ -1,3 +1,6 @@
+# =============================================================================
+# Analytics & Machine Learning Routes - Charts, Retrain, Forecast & CSV Export
+# =============================================================================
 import json
 import os
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, send_file
@@ -8,8 +11,10 @@ from utils.sales_data import aggregate_daily_sales, generate_historical_dataset
 
 analytics_bp = Blueprint('analytics', __name__, url_prefix='/analytics')
 
+# Route: '/analytics/' -> Triggered by sidebar "Sales Analytics & ML" or dashboard button
 @analytics_bp.route('/', methods=['GET'])
 def index():
+    """Renders ML analytics charts, evaluation results, and predicted sales table."""
     # Load ML model bundle
     try:
         bundle = load_sales_model()
@@ -65,8 +70,10 @@ def index():
         data_summary=data_summary
     )
 
+# Route: '/analytics/retrain' -> Triggered by "Retrain Model" button
 @analytics_bp.route('/retrain', methods=['POST'])
 def retrain():
+    """Re-aggregates daily sales, retrains Multiple Linear Regression, and updates 7-day forecast."""
     try:
         # Re-aggregate sales data from historical invoices
         aggregate_daily_sales()
@@ -80,8 +87,10 @@ def retrain():
 
     return redirect(url_for('analytics.index'))
 
+# Route: '/analytics/forecast' -> Triggered by "Run Forecast" button with selected days (7/14/30)
 @analytics_bp.route('/forecast', methods=['POST'])
 def update_forecast():
+    """Runs recursive multi-step future prediction for the chosen horizon days."""
     horizon_str = request.form.get('horizon_days', '7').strip()
     try:
         horizon = int(horizon_str)
@@ -98,6 +107,7 @@ def update_forecast():
 
     return redirect(url_for('analytics.index'))
 
+# Route: '/analytics/api/chart-data' -> Fetched by static/js/charts.js to draw all 3 Chart.js graphs
 @analytics_bp.route('/api/chart-data', methods=['GET'])
 def chart_data():
     """
@@ -154,6 +164,7 @@ def chart_data():
     finally:
         conn.close()
 
+# Route: '/analytics/download/historical-dataset' -> Triggered by "Dataset A (3,000 CSV)" button
 @analytics_bp.route('/download/historical-dataset', methods=['GET'])
 def download_historical_dataset():
     """Provides downloadable CSV file of Dataset A (3,000 synthetic Indian invoice records)."""
@@ -166,6 +177,7 @@ def download_historical_dataset():
         mimetype='text/csv'
     )
 
+# Route: '/analytics/download/daily-dataset' -> Triggered by "Dataset B (Daily CSV)" button
 @analytics_bp.route('/download/daily-dataset', methods=['GET'])
 def download_daily_dataset():
     """Provides downloadable CSV file of Dataset B (daily aggregated sales observations)."""

@@ -7,8 +7,18 @@
 document.addEventListener('DOMContentLoaded', function () {
     // 1. Dashboard Mini Trend Chart
     const dashCanvas = document.getElementById('dashboardSalesChart');
-    if (dashCanvas && window.dashboardChartData) {
-        initDashboardChart(dashCanvas, window.dashboardChartData);
+    if (dashCanvas) {
+        let chartData = window.dashboardChartData || null;
+        if (!chartData && dashCanvas.dataset.chart) {
+            try {
+                chartData = JSON.parse(dashCanvas.dataset.chart);
+            } catch (err) {
+                console.error('Error parsing dashboard chart data:', err);
+            }
+        }
+        if (chartData) {
+            initDashboardChart(dashCanvas, chartData);
+        }
     }
 
     // 2. Full Analytics Charts
@@ -18,6 +28,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
+/**
+ * Renders the 14-day Sales Trend line chart on dashboard.html.
+ */
 function initDashboardChart(canvas, data) {
     const ctx = canvas.getContext('2d');
     new Chart(ctx, {
@@ -76,6 +89,10 @@ function initDashboardChart(canvas, data) {
     });
 }
 
+/**
+ * Fetches live JSON from /analytics/api/chart-data and renders all 3 charts
+ * on analytics.html (Historical, Evaluation Actual vs Predicted, Future Forecast).
+ */
 function loadAnalyticsCharts() {
     fetch('/analytics/api/chart-data')
         .then(response => response.json())
@@ -159,6 +176,9 @@ function loadAnalyticsCharts() {
         .catch(err => console.error('Error fetching analytics chart data:', err));
 }
 
+/**
+ * Shared dark-mocha Chart.js styling options (axes, gridlines, legend, tooltips).
+ */
 function getChartOptions(yLabel) {
     return {
         responsive: true,

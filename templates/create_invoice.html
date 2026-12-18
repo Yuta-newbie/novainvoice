@@ -29,6 +29,7 @@
                 </select>
                 <div class="d-flex justify-content-between align-items-center mt-1">
                     <span class="text-muted fs-8">Customer State: <strong id="customer_state_badge" class="text-white">Not selected</strong></span>
+                    <!-- Link: Open Add Customer Form in New Tab -->
                     <a href="{{ url_for('customers.add_customer') }}" class="fs-8 text-decoration-none" style="color: var(--accent-secondary);" target="_blank">+ New Customer</a>
                 </div>
             </div>
@@ -67,6 +68,7 @@
     <div class="card-custom mb-4">
         <div class="card-title">
             <span>Invoice Line Items</span>
+            <!-- Button: Add Another Product Row (handled by static/js/main.js) -->
             <button type="button" id="add-item-btn" class="btn-outline-custom py-1 px-3 fs-8">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 <span>Add Item</span>
@@ -117,6 +119,7 @@
                             <div class="total-display fw-bold fs-7" style="color: var(--accent-primary);">₹0.00</div>
                         </td>
                         <td class="text-center">
+                            <!-- Button: Remove Product Line Row (handled by static/js/main.js) -->
                             <button type="button" class="btn-danger-custom remove-row-btn py-1 px-2" title="Remove row">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                             </button>
@@ -190,6 +193,7 @@
                     </div>
                 </div>
 
+                <!-- Submit Button: Validate, Save Invoice in SQLite, Deduct Stock & Generate PDF -->
                 <button type="submit" class="btn-primary-custom w-100 justify-content-center py-2 fs-6">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
                     <span>Save Invoice & Generate PDF</span>

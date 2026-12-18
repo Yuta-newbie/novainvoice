@@ -1,3 +1,6 @@
+# =============================================================================
+# Historical Dataset & Daily Sales Aggregation Pipeline (Feature Engineering)
+# =============================================================================
 import os
 import random
 from datetime import datetime, timedelta

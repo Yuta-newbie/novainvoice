@@ -9,6 +9,7 @@
         <div class="card-custom">
             <div class="card-title">
                 <span>{{ action }} Catalog Item</span>
+                <!-- Button: Return to Product Catalog -->
                 <a href="{{ url_for('products.list_products') }}" class="btn-outline-custom py-1 px-3 fs-8">Back to Catalog</a>
             </div>
 
@@ -58,9 +59,11 @@
                         <div class="form-text text-muted fs-8">Triggers dashboard warning when stock falls to or below this level.</div>
                     </div>
 
-                    <!-- Submit Buttons -->
+                    <!-- Form Action Buttons -->
                     <div class="col-12 pt-3 border-top border-secondary-subtle d-flex justify-content-end gap-2">
+                        <!-- Button: Cancel and Return to Catalog -->
                         <a href="{{ url_for('products.list_products') }}" class="btn-outline-custom">Cancel</a>
+                        <!-- Button: Save New or Updated Product -->
                         <button type="submit" class="btn-primary-custom">{{ action }} Product</button>
                     </div>
                 </div>

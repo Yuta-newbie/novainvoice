@@ -1,11 +1,12 @@
 /**
  * NovaInvoice Main Client Scripts
- * Handles dynamic invoice calculation, UI events, and clock updates.
+ * Handles header live clock, dynamic invoice item rows, live GST preview,
+ * stock boundary checks, and delete confirmation dialogs.
  * Strictly zero emojis.
  */
 
 document.addEventListener('DOMContentLoaded', function () {
-    // 1. Digital Clock in Header
+    // 1. Live Digital Clock in Top Header Bar
     const clockEl = document.getElementById('digital-clock');
     if (clockEl) {
         function updateClock() {
@@ -18,13 +19,17 @@ document.addEventListener('DOMContentLoaded', function () {
         setInterval(updateClock, 1000);
     }
 
-    // 2. Invoice Creation Page Dynamic Logic
+    // 2. Initialize Dynamic Invoice Calculator on Create Invoice Page
     const invoiceTable = document.getElementById('invoice-items-table');
     if (invoiceTable) {
         initInvoiceCalculator();
     }
 });
 
+/**
+ * Sets up event listeners on customer select, product dropdowns, quantity inputs,
+ * "Add Item" button, and row "Remove" buttons on create_invoice.html.
+ */
 function initInvoiceCalculator() {
     const customerSelect = document.getElementById('customer_select');
     const customerStateBadge = document.getElementById('customer_state_badge');
@@ -154,14 +159,17 @@ function initInvoiceCalculator() {
         if (grandTotalEl) grandTotalEl.textContent = `₹${grandTotal.toFixed(2)}`;
     }
 
-    // Attach listeners to row
+    // Attach change/input/remove listeners to a single invoice item row
     function attachRowEvents(row) {
         const prodSelect = row.querySelector('.product-select');
         const qtyInput = row.querySelector('.item-qty');
         const removeBtn = row.querySelector('.remove-row-btn');
 
+        // Recalculate totals whenever product or quantity changes
         prodSelect.addEventListener('change', recalculateTotals);
         qtyInput.addEventListener('input', recalculateTotals);
+
+        // Button Handler: Remove Product Row ("X" button on each line item)
         if (removeBtn) {
             removeBtn.addEventListener('click', function () {
                 const totalRows = tbody.querySelectorAll('.item-row').length;
@@ -175,10 +183,10 @@ function initInvoiceCalculator() {
         }
     }
 
-    // Initialize existing rows
+    // Initialize existing row(s) on initial page load
     tbody.querySelectorAll('.item-row').forEach(attachRowEvents);
 
-    // Add new row button
+    // Button Handler: "Add Item" Button (clones the product row template)
     if (addBtn) {
         addBtn.addEventListener('click', function () {
             const firstRow = tbody.querySelector('.item-row');
@@ -191,11 +199,14 @@ function initInvoiceCalculator() {
         });
     }
 
-    // Initial calculation
+    // Run initial calculation when page loads
     recalculateTotals();
 }
 
-// Confirmation helper
+/**
+ * Confirmation Prompt Helper
+ * Triggered by Delete buttons across Customers, Products, and Invoices pages.
+ */
 function confirmAction(message) {
     return confirm(message || 'Are you sure you want to proceed with this operation?');
 }

@@ -4,16 +4,20 @@
 {% block page_subtitle %}Real-time stock tracking, minimum thresholds, and GST tax brackets{% endblock %}
 
 {% block content %}
+<!-- Top Search, Low-Stock Filter & Add Product Bar -->
 <div class="card-custom mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <!-- Search and Filters -->
+        <!-- Product Search & Low Stock Filter Form -->
         <form method="GET" action="{{ url_for('products.list_products') }}" class="d-flex flex-wrap gap-2 flex-grow-1" style="max-width: 600px;">
             <input type="text" name="search" class="form-control-custom" placeholder="Search by product name or description..." value="{{ search }}" style="max-width: 300px;">
+            <!-- Button: Submit Product Search -->
             <button type="submit" class="btn-outline-custom">Search</button>
             
             {% if filter_low_stock %}
+                <!-- Button: Show All Products -->
                 <a href="{{ url_for('products.list_products') }}" class="btn-outline-custom active">All Products</a>
             {% else %}
+                <!-- Button: Filter Only Low Stock Items -->
                 <a href="{{ url_for('products.list_products', low_stock='1') }}" class="btn-outline-custom">
                     <span>Low Stock Only</span>
                     <span class="badge-custom badge-danger ms-1">{{ low_stock_count }}</span>
@@ -21,11 +25,12 @@
             {% endif %}
 
             {% if search %}
+                <!-- Button: Clear Search Input -->
                 <a href="{{ url_for('products.list_products') }}" class="btn-outline-custom">Clear</a>
             {% endif %}
         </form>
 
-        <!-- Add Product Button -->
+        <!-- Button: Open Add New Product Form -->
         <a href="{{ url_for('products.add_product') }}" class="btn-primary-custom">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             <span>Add New Product</span>
@@ -75,11 +80,13 @@
                     </td>
                     <td class="text-end">
                         <div class="d-inline-flex gap-1 align-items-center">
-                            <!-- Quick Stock Adjust Trigger -->
+                            <!-- Button: Open Quick Stock Adjustment Modal -->
                             <button type="button" class="btn-outline-custom py-1 px-2 fs-8" data-bs-toggle="modal" data-bs-target="#stockModal{{ p['product_id'] }}">
                                 Stock +/-
                             </button>
+                            <!-- Button: Open Edit Product Form -->
                             <a href="{{ url_for('products.edit_product', product_id=p['product_id']) }}" class="btn-outline-custom py-1 px-2 fs-8">Edit</a>
+                            <!-- Button: Delete Product (blocked if used in invoices) -->
                             <form method="POST" action="{{ url_for('products.delete_product', product_id=p['product_id']) }}" onsubmit="return confirmAction('Are you sure you want to delete this product?');" class="d-inline">
                                 <button type="submit" class="btn-danger-custom py-1 px-2 fs-8">Delete</button>
                             </form>
@@ -91,6 +98,7 @@
                                 <div class="modal-content" style="background-color: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);">
                                     <div class="modal-header" style="border-bottom: 1px solid var(--border-subtle);">
                                         <h5 class="modal-title fs-6">Update Stock: {{ p['product_name'] }}</h5>
+                                        <!-- Button: Close Stock Modal -->
                                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                                     </div>
                                     <form method="POST" action="{{ url_for('products.update_stock', product_id=p['product_id']) }}">
@@ -105,7 +113,9 @@
                                             </div>
                                         </div>
                                         <div class="modal-footer" style="border-top: 1px solid var(--border-subtle);">
+                                            <!-- Button: Cancel Stock Update -->
                                             <button type="button" class="btn-outline-custom" data-bs-dismiss="modal">Cancel</button>
+                                            <!-- Button: Save Updated Stock Quantity -->
                                             <button type="submit" class="btn-primary-custom">Update Stock</button>
                                         </div>
                                     </form>

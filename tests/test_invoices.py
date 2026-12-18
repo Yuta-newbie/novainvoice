@@ -93,6 +93,11 @@ class TestInvoiceManagement(unittest.TestCase):
 
             # Cleanup test records
             cursor.execute("DELETE FROM products WHERE product_id = ?", (prod_id,))
+            cursor.execute("""
+                UPDATE sqlite_sequence
+                SET seq = COALESCE((SELECT MAX(product_id) FROM products), 0)
+                WHERE name = 'products'
+            """)
             cursor.execute("DELETE FROM customers WHERE customer_id = ?", (cust_id,))
             conn.commit()
             conn.close()

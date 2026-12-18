@@ -38,6 +38,11 @@ class TestProductManagement(unittest.TestCase):
 
             # Clean up
             cursor.execute("DELETE FROM products WHERE product_id = ?", (p_id,))
+            cursor.execute("""
+                UPDATE sqlite_sequence
+                SET seq = COALESCE((SELECT MAX(product_id) FROM products), 0)
+                WHERE name = 'products'
+            """)
             conn.commit()
             conn.close()
 

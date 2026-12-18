@@ -4,8 +4,9 @@
 {% block page_subtitle %}Real-time business performance & machine learning sales intelligence{% endblock %}
 
 {% block content %}
-<!-- Top KPI Summary Cards -->
+<!-- Top KPI Summary Cards (All values calculated dynamically from SQLite database) -->
 <div class="row g-3 mb-4">
+    <!-- KPI Card 1: Total Sales Revenue -->
     <div class="col-xl-2 col-md-4 col-sm-6">
         <div class="kpi-card">
             <div class="kpi-label">Total Sales</div>
@@ -13,6 +14,7 @@
             <div class="kpi-subtext">From {{ total_invoices }} generated invoices</div>
         </div>
     </div>
+    <!-- KPI Card 2: Total Invoices Count -->
     <div class="col-xl-2 col-md-4 col-sm-6">
         <div class="kpi-card">
             <div class="kpi-label">Total Invoices</div>
@@ -20,6 +22,7 @@
             <div class="kpi-subtext">Active billing records</div>
         </div>
     </div>
+    <!-- KPI Card 3: Total Registered Customers -->
     <div class="col-xl-2 col-md-4 col-sm-6">
         <div class="kpi-card">
             <div class="kpi-label">Total Customers</div>
@@ -27,6 +30,7 @@
             <div class="kpi-subtext">Registered retail & wholesale</div>
         </div>
     </div>
+    <!-- KPI Card 4: Total Products in Catalog -->
     <div class="col-xl-2 col-md-4 col-sm-6">
         <div class="kpi-card">
             <div class="kpi-label">Total Products</div>
@@ -34,6 +38,7 @@
             <div class="kpi-subtext">In catalog</div>
         </div>
     </div>
+    <!-- KPI Card 5: Low Stock Alert Count -->
     <div class="col-xl-2 col-md-4 col-sm-6">
         <div class="kpi-card">
             <div class="kpi-label">Low Stock Alert</div>
@@ -41,6 +46,7 @@
             <div class="kpi-subtext">Items at or below threshold</div>
         </div>
     </div>
+    <!-- KPI Card 6: Pending Payments Amount -->
     <div class="col-xl-2 col-md-4 col-sm-6">
         <div class="kpi-card">
             <div class="kpi-label">Pending Payments</div>
@@ -66,7 +72,7 @@
                 </div>
             </div>
             <div style="height: 280px; position: relative;">
-                <canvas id="dashboardSalesChart"></canvas>
+                <canvas id="dashboardSalesChart" data-chart="{{ chart_trend | tojson | forceescape }}"></canvas>
             </div>
         </div>
     </div>
@@ -80,44 +86,32 @@
                     <span class="badge-custom badge-bronze">scikit-learn</span>
                 </div>
                 <p class="text-muted fs-7 mb-3">
-                    Trained Multiple Linear Regression model analyzing calendar cycles, lag sales, and 7-day rolling averages.
+                    Trained Multiple Linear Regression model analyzing calendar cycles, lag sales, and 7-day rolling
+                    averages.
                 </p>
 
                 <!-- Next Day Forecast Highlight -->
-                <div class="p-3 mb-3 rounded" style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle);">
+                <div class="p-3 mb-3 rounded"
+                    style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle);">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         <span class="text-muted fs-7">Next Forecast Date</span>
-                        <span class="badge-custom badge-bronze">{{ next_prediction['prediction_date'] if next_prediction else 'Pending Run' }}</span>
+                        <span class="badge-custom badge-bronze">{{ next_prediction['prediction_date'] if next_prediction
+                            else 'Pending Run' }}</span>
                     </div>
                     <div class="fs-4 fw-bold" style="color: var(--accent-primary);">
                         {{ next_prediction['predicted_sales'] | currency if next_prediction else '₹0.00' }}
                     </div>
                     <div class="text-muted fs-8 mt-1">Estimated daily taxable sales target</div>
                 </div>
-
-                <!-- Model Metrics Summary -->
-                {% if ml_bundle and ml_bundle.metrics %}
-                <div class="row g-2 text-center mb-2">
-                    <div class="col-6">
-                        <div class="p-2 rounded" style="background: var(--bg-input); border: 1px solid var(--border-subtle);">
-                            <div class="text-muted fs-8">Model R²</div>
-                            <div class="fw-bold fs-6">{{ ml_bundle.metrics.r2 }}</div>
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="p-2 rounded" style="background: var(--bg-input); border: 1px solid var(--border-subtle);">
-                            <div class="text-muted fs-8">RMSE Error</div>
-                            <div class="fw-bold fs-6">{{ ml_bundle.metrics.rmse | currency }}</div>
-                        </div>
-                    </div>
-                </div>
-                {% endif %}
             </div>
 
+            <!-- Button: Navigate to Full ML Analytics & Predictions Page -->
             <div class="mt-3">
                 <a href="{{ url_for('analytics.index') }}" class="btn-outline-custom w-100 justify-content-center">
                     <span>Explore Full ML Analytics & Predictions</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
                 </a>
             </div>
         </div>
@@ -131,7 +125,9 @@
         <div class="card-custom">
             <div class="card-title">
                 <span>Recent Invoices</span>
-                <a href="{{ url_for('invoices.list_invoices') }}" class="btn-outline-custom py-1 px-2 fs-8">View All History</a>
+                <!-- Button: View All Invoice History -->
+                <a href="{{ url_for('invoices.list_invoices') }}" class="btn-outline-custom py-1 px-2 fs-8">View All
+                    History</a>
             </div>
             <div class="table-custom-wrapper">
                 <table class="table-custom">
@@ -147,33 +143,40 @@
                     </thead>
                     <tbody>
                         {% if recent_invoices %}
-                            {% for inv in recent_invoices %}
-                            <tr>
-                                <td>
-                                    <a href="{{ url_for('invoices.view_invoice', invoice_id=inv['invoice_id']) }}" class="text-decoration-none fw-semibold" style="color: var(--accent-secondary);">
-                                        {{ inv['invoice_number'] }}
-                                    </a>
-                                </td>
-                                <td>{{ inv['invoice_date'] | format_date }}</td>
-                                <td>{{ inv['customer_name'] }}</td>
-                                <td class="fw-semibold">{{ inv['grand_total'] | currency }}</td>
-                                <td>
-                                    <span class="badge-custom {% if inv['payment_status'] == 'Paid' %}badge-paid{% elif inv['payment_status'] == 'Pending' %}badge-pending{% else %}badge-partial{% endif %}">
-                                        {{ inv['payment_status'] }}
-                                    </span>
-                                </td>
-                                <td class="text-end">
-                                    <a href="{{ url_for('invoices.view_invoice', invoice_id=inv['invoice_id']) }}" class="btn-outline-custom py-1 px-2 fs-8 me-1">View</a>
-                                    <a href="{{ url_for('invoices.download_invoice', invoice_id=inv['invoice_id']) }}" class="btn-primary-custom py-1 px-2 fs-8">PDF</a>
-                                </td>
-                            </tr>
-                            {% endfor %}
+                        {% for inv in recent_invoices %}
+                        <tr>
+                            <td>
+                                <!-- Link: Open Invoice Details -->
+                                <a href="{{ url_for('invoices.view_invoice', invoice_id=inv['invoice_id']) }}"
+                                    class="text-decoration-none fw-semibold" style="color: var(--accent-secondary);">
+                                    {{ inv['invoice_number'] }}
+                                </a>
+                            </td>
+                            <td>{{ inv['invoice_date'] | format_date }}</td>
+                            <td>{{ inv['customer_name'] }}</td>
+                            <td class="fw-semibold">{{ inv['grand_total'] | currency }}</td>
+                            <td>
+                                <span
+                                    class="badge-custom {% if inv['payment_status'] == 'Paid' %}badge-paid{% elif inv['payment_status'] == 'Pending' %}badge-pending{% else %}badge-partial{% endif %}">
+                                    {{ inv['payment_status'] }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <!-- Button: View Invoice Details -->
+                                <a href="{{ url_for('invoices.view_invoice', invoice_id=inv['invoice_id']) }}"
+                                    class="btn-outline-custom py-1 px-2 fs-8 me-1">View</a>
+                                <!-- Button: Download Invoice PDF -->
+                                <a href="{{ url_for('invoices.download_invoice', invoice_id=inv['invoice_id']) }}"
+                                    class="btn-primary-custom py-1 px-2 fs-8">PDF</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
                         {% else %}
-                            <tr>
-                                <td colspan="6" class="text-center py-4 text-muted">
-                                    No invoices generated yet. Create your first invoice using the "New Invoice" button.
-                                </td>
-                            </tr>
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                No invoices generated yet. Create your first invoice using the "New Invoice" button.
+                            </td>
+                        </tr>
                         {% endif %}
                     </tbody>
                 </table>
@@ -181,35 +184,41 @@
         </div>
     </div>
 
-    <!-- Right Side: Low Stock & Top Products -->
+    <!-- Right Side: Low Stock Watchlist & Top Selling Products -->
     <div class="col-lg-4">
         <!-- Low Stock Alert Box -->
         <div class="card-custom mb-4">
             <div class="card-title">
                 <span>Low Stock Watchlist</span>
-                <a href="{{ url_for('products.list_products', low_stock='1') }}" class="text-muted fs-8 text-decoration-none">View All</a>
+                <!-- Link: View All Low Stock Products -->
+                <a href="{{ url_for('products.list_products', low_stock='1') }}"
+                    class="text-muted fs-8 text-decoration-none">View All</a>
             </div>
             {% if low_stock_products %}
-                <div class="d-flex flex-column gap-2">
-                    {% for p in low_stock_products %}
-                    <div class="p-2 rounded d-flex justify-content-between align-items-center" style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle);">
-                        <div>
-                            <div class="fw-semibold fs-7 text-truncate" style="max-width: 170px;">{{ p['product_name'] }}</div>
-                            <div class="text-muted fs-8">Min Threshold: {{ p['minimum_stock'] }} units</div>
+            <div class="d-flex flex-column gap-2">
+                {% for p in low_stock_products %}
+                <div class="p-2 rounded d-flex justify-content-between align-items-center"
+                    style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle);">
+                    <div>
+                        <div class="fw-semibold fs-7 text-truncate" style="max-width: 170px;">{{ p['product_name'] }}
                         </div>
-                        <div class="text-end">
-                            <span class="badge-custom badge-danger">Stock: {{ p['stock'] }}</span>
-                            <div class="mt-1">
-                                <a href="{{ url_for('products.list_products') }}" class="fs-8 text-decoration-none" style="color: var(--accent-secondary);">Restock</a>
-                            </div>
+                        <div class="text-muted fs-8">Min Threshold: {{ p['minimum_stock'] }} units</div>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge-custom badge-danger">Stock: {{ p['stock'] }}</span>
+                        <div class="mt-1">
+                            <!-- Link: Go to Products Catalog to Restock -->
+                            <a href="{{ url_for('products.list_products') }}" class="fs-8 text-decoration-none"
+                                style="color: var(--accent-secondary);">Restock</a>
                         </div>
                     </div>
-                    {% endfor %}
                 </div>
+                {% endfor %}
+            </div>
             {% else %}
-                <div class="text-muted fs-7 py-3 text-center">
-                    All inventory levels are currently above minimum threshold.
-                </div>
+            <div class="text-muted fs-7 py-3 text-center">
+                All inventory levels are currently above minimum threshold.
+            </div>
             {% endif %}
         </div>
 
@@ -219,32 +228,26 @@
                 <span>Top Selling Products</span>
             </div>
             {% if top_selling %}
-                <div class="d-flex flex-column gap-2">
-                    {% for item in top_selling %}
-                    <div class="p-2 rounded d-flex justify-content-between align-items-center" style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle);">
-                        <div>
-                            <div class="fw-semibold fs-7">{{ item['product_name'] }}</div>
-                            <div class="text-muted fs-8">Total Sold: {{ item['total_sold'] }} units</div>
-                        </div>
-                        <div class="fw-bold fs-7 text-end" style="color: var(--accent-primary);">
-                            {{ item['total_revenue'] | currency }}
-                        </div>
+            <div class="d-flex flex-column gap-2">
+                {% for item in top_selling %}
+                <div class="p-2 rounded d-flex justify-content-between align-items-center"
+                    style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle);">
+                    <div>
+                        <div class="fw-semibold fs-7">{{ item['product_name'] }}</div>
+                        <div class="text-muted fs-8">Total Sold: {{ item['total_sold'] }} units</div>
                     </div>
-                    {% endfor %}
+                    <div class="fw-bold fs-7 text-end" style="color: var(--accent-primary);">
+                        {{ item['total_revenue'] | currency }}
+                    </div>
                 </div>
+                {% endfor %}
+            </div>
             {% else %}
-                <div class="text-muted fs-7 py-3 text-center">
-                    Sales rankings will appear once invoices are generated.
-                </div>
+            <div class="text-muted fs-7 py-3 text-center">
+                Sales rankings will appear once invoices are generated.
+            </div>
             {% endif %}
         </div>
     </div>
 </div>
 {% endblock %}
-
-{% block scripts %}
-<script>
-    window.dashboardChartData = {{ chart_trend | tojson }};
-</script>
-{% endblock %}
-

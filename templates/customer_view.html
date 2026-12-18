@@ -10,6 +10,7 @@
         <div class="card-custom">
             <div class="card-title">
                 <span>Client Details</span>
+                <!-- Button: Edit Customer Details -->
                 <a href="{{ url_for('customers.edit_customer', customer_id=customer['customer_id']) }}" class="btn-outline-custom py-1 px-2 fs-8">Edit</a>
             </div>
 
@@ -64,6 +65,7 @@
         <div class="card-custom">
             <div class="card-title">
                 <span>Invoice History</span>
+                <!-- Button: Create New Invoice -->
                 <a href="{{ url_for('invoices.create_invoice') }}" class="btn-primary-custom py-1 px-3 fs-8">+ Create Invoice</a>
             </div>
 
@@ -95,7 +97,9 @@
                                     </span>
                                 </td>
                                 <td class="text-end">
+                                    <!-- Button: View Invoice Sheet -->
                                     <a href="{{ url_for('invoices.view_invoice', invoice_id=inv['invoice_id']) }}" class="btn-outline-custom py-1 px-2 fs-8">View</a>
+                                    <!-- Button: Download Invoice PDF -->
                                     <a href="{{ url_for('invoices.download_invoice', invoice_id=inv['invoice_id']) }}" class="btn-primary-custom py-1 px-2 fs-8">PDF</a>
                                 </td>
                             </tr>

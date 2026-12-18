@@ -1,3 +1,6 @@
+# =============================================================================
+# SQLite Database Helper - Connection Setup, Schema Init & Seed Synchronization
+# =============================================================================
 import os
 import sqlite3
 from config import Config
@@ -26,13 +29,29 @@ def init_db():
     try:
         conn.executescript(schema_sql)
         
-        # Seed company settings if not present
+        # Synchronize company settings from Config into company_settings table
         cursor = conn.cursor()
         cursor.execute("SELECT COUNT(*) FROM company_settings WHERE id = 1")
         if cursor.fetchone()[0] == 0:
             cursor.execute("""
                 INSERT INTO company_settings (id, name, tagline, address, phone, email, gstin, state, state_code)
                 VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                Config.COMPANY_NAME,
+                Config.COMPANY_TAGLINE,
+                Config.COMPANY_ADDRESS,
+                Config.COMPANY_PHONE,
+                Config.COMPANY_EMAIL,
+                Config.COMPANY_GSTIN,
+                Config.COMPANY_STATE,
+                Config.COMPANY_STATE_CODE
+            ))
+        else:
+            cursor.execute("""
+                UPDATE company_settings SET
+                    name = ?, tagline = ?, address = ?, phone = ?,
+                    email = ?, gstin = ?, state = ?, state_code = ?
+                WHERE id = 1
             """, (
                 Config.COMPANY_NAME,
                 Config.COMPANY_TAGLINE,

@@ -331,7 +331,8 @@ body {
     margin-top: 4px;
 }
 
-/* Buttons */
+/* Buttons (Primary Amber Action, Secondary Outline, and Danger Delete Buttons) */
+/* Primary Action Button (e.g., New Invoice, Save Invoice, Add Customer, Add Product, PDF, Retrain) */
 .btn-primary-custom {
     background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
     color: #FFF;
@@ -355,6 +356,7 @@ body {
     box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
 }
 
+/* Secondary Outline Button (e.g., Search, Filter, View, Edit, Back, Print, Run Forecast) */
 .btn-outline-custom {
     background: transparent;
     color: var(--accent-secondary);
@@ -377,6 +379,7 @@ body {
     color: var(--text-primary);
 }
 
+/* Danger Action Button (e.g., Delete Customer, Delete Product, Delete Invoice, Remove Row) */
 .btn-danger-custom {
     background: transparent;
     color: var(--status-danger-text);

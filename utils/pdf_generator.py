@@ -1,3 +1,6 @@
+# =============================================================================
+# ReportLab PDF Generator - Builds Printable Indian GST Tax Invoice PDFs
+# =============================================================================
 import os
 from decimal import Decimal
 from reportlab.lib import colors

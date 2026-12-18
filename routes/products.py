@@ -1,10 +1,15 @@
+# =============================================================================
+# Product & Inventory Routes - Catalog, Add, Edit, Stock +/- & Delete
+# =============================================================================
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from database.db import get_db
 
 products_bp = Blueprint('products', __name__, url_prefix='/products')
 
+# Route: '/products/' -> Triggered by sidebar "Products & Stock", "Search" & "Low Stock Only" buttons
 @products_bp.route('/', methods=['GET'])
 def list_products():
+    """Displays products serially by ID with search and low-stock filtering."""
     search = request.args.get('search', '').strip()
     filter_low_stock = request.args.get('low_stock', '').strip() == '1'
     
@@ -21,7 +26,7 @@ def list_products():
         if filter_low_stock:
             query += " AND stock <= minimum_stock"
 
-        query += " ORDER BY product_id DESC"
+        query += " ORDER BY product_id ASC"
         products = cursor.execute(query, params).fetchall()
 
         # Count low stock products for badge
@@ -38,8 +43,10 @@ def list_products():
     finally:
         conn.close()
 
+# Route: '/products/add' -> Triggered by "Add New Product" button & form submit
 @products_bp.route('/add', methods=['GET', 'POST'])
 def add_product():
+    """Validates inputs and inserts a new product using the next serial product ID."""
     if request.method == 'POST':
         name = request.form.get('product_name', '').strip()
         description = request.form.get('description', '').strip()
@@ -87,10 +94,12 @@ def add_product():
         conn = get_db()
         try:
             cursor = conn.cursor()
+            next_id = cursor.execute("SELECT COALESCE(MAX(product_id), 0) + 1 FROM products").fetchone()[0]
             cursor.execute("""
-                INSERT INTO products (product_name, description, price, gst_rate, stock, minimum_stock)
-                VALUES (?, ?, ?, ?, ?, ?)
-            """, (name, description, price, gst_rate, stock, min_stock))
+                INSERT INTO products (product_id, product_name, description, price, gst_rate, stock, minimum_stock)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """, (next_id, name, description, price, gst_rate, stock, min_stock))
+            cursor.execute("UPDATE sqlite_sequence SET seq = ? WHERE name = 'products'", (next_id,))
             conn.commit()
             flash(f"Product '{name}' added successfully.", "success")
             return redirect(url_for('products.list_products'))
@@ -102,8 +111,10 @@ def add_product():
 
     return render_template('product_form.html', action='Add', product={'gst_rate': 18.0, 'stock': 0, 'minimum_stock': 5})
 
+# Route: '/products/edit/<id>' -> Triggered by "Edit" button on a product row
 @products_bp.route('/edit/<int:product_id>', methods=['GET', 'POST'])
 def edit_product(product_id):
+    """Updates an existing product's price, GST rate, stock, and alert threshold."""
     conn = get_db()
     try:
         cursor = conn.cursor()
@@ -170,8 +181,10 @@ def edit_product(product_id):
     finally:
         conn.close()
 
+# Route: '/products/update-stock/<id>' -> Triggered by "Stock +/-" modal "Update Stock" button
 @products_bp.route('/update-stock/<int:product_id>', methods=['POST'])
 def update_stock(product_id):
+    """Adds or subtracts stock units while preventing negative stock balances."""
     adjustment_str = request.form.get('adjustment', '0').strip()
     try:
         adjustment = int(adjustment_str)
@@ -201,8 +214,10 @@ def update_stock(product_id):
 
     return redirect(url_for('products.list_products'))
 
+# Route: '/products/delete/<id>' -> Triggered by "Delete" button on a product row
 @products_bp.route('/delete/<int:product_id>', methods=['POST'])
 def delete_product(product_id):
+    """Deletes unused products and re-syncs sqlite_sequence for serial IDs."""
     conn = get_db()
     try:
         cursor = conn.cursor()
@@ -214,6 +229,11 @@ def delete_product(product_id):
             return redirect(url_for('products.list_products'))
 
         cursor.execute("DELETE FROM products WHERE product_id = ?", (product_id,))
+        cursor.execute("""
+            UPDATE sqlite_sequence
+            SET seq = COALESCE((SELECT MAX(product_id) FROM products), 0)
+            WHERE name = 'products'
+        """)
         conn.commit()
         flash("Product deleted successfully.", "success")
     except Exception as e:
@@ -222,8 +242,10 @@ def delete_product(product_id):
         conn.close()
     return redirect(url_for('products.list_products'))
 
+# Route: '/products/api/list' -> JSON API endpoint returning all catalog products
 @products_bp.route('/api/list', methods=['GET'])
 def api_list_products():
+    """Returns catalog items with price, GST rate, and available stock as JSON."""
     conn = get_db()
     try:
         cursor = conn.cursor()

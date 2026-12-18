@@ -60,9 +60,12 @@
             <input type="date" name="to_date" class="form-control-custom" value="{{ to_date }}">
         </div>
 
+        <!-- Filter & Clear Action Buttons -->
         <div class="col-lg-2 col-md-3 d-flex gap-2">
+            <!-- Button: Apply Search & Date Filter -->
             <button type="submit" class="btn-outline-custom w-100 justify-content-center">Filter</button>
             {% if search or status or from_date or to_date %}
+                <!-- Button: Reset All Invoice Filters -->
                 <a href="{{ url_for('invoices.list_invoices') }}" class="btn-outline-custom">Clear</a>
             {% endif %}
         </div>
@@ -112,8 +115,11 @@
                     </td>
                     <td class="text-end">
                         <div class="d-inline-flex gap-1 align-items-center">
+                            <!-- Button: View Invoice Details Page -->
                             <a href="{{ url_for('invoices.view_invoice', invoice_id=inv['invoice_id']) }}" class="btn-outline-custom py-1 px-2 fs-8" title="View details">View</a>
+                            <!-- Button: Download Generated PDF Invoice -->
                             <a href="{{ url_for('invoices.download_invoice', invoice_id=inv['invoice_id']) }}" class="btn-primary-custom py-1 px-2 fs-8" title="Download PDF">PDF</a>
+                            <!-- Button: Delete Invoice & Restore Product Stock -->
                             <form method="POST" action="{{ url_for('invoices.delete_invoice', invoice_id=inv['invoice_id']) }}" onsubmit="return confirmAction('Are you sure you want to delete invoice {{ inv['invoice_number'] }}? Product items will be automatically returned to stock.');" class="d-inline">
                                 <button type="submit" class="btn-danger-custom py-1 px-2 fs-8" title="Delete & restore stock">Delete</button>
                             </form>

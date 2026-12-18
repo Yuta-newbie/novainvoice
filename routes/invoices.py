@@ -1,3 +1,6 @@
+# =============================================================================
+# Invoice Management Routes - History, Creation, GST Engine, PDF & Deletion
+# =============================================================================
 import os
 from datetime import datetime
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, send_file
@@ -27,8 +30,10 @@ def generate_invoice_number(conn):
         seq = 1
     return f"INV-{year}-{seq:04d}"
 
+# Route: '/invoices/' -> Triggered by sidebar "Invoice History" & "Filter" button
 @invoices_bp.route('/', methods=['GET'])
 def list_invoices():
+    """Displays searchable and filterable invoice history along with payment totals."""
     search = request.args.get('search', '').strip()
     status = request.args.get('status', '').strip()
     from_date = request.args.get('from_date', '').strip()
@@ -86,8 +91,10 @@ def list_invoices():
     finally:
         conn.close()
 
+# Route: '/invoices/create' -> Triggered by "Create Invoice" / "New Invoice" & "Save Invoice & Generate PDF" button
 @invoices_bp.route('/create', methods=['GET', 'POST'])
 def create_invoice():
+    """Validates stock, computes server-side GST, deducts inventory, saves invoice, and builds PDF."""
     conn = get_db()
     company = get_company_settings()
 
@@ -287,8 +294,10 @@ def create_invoice():
     finally:
         conn.close()
 
+# Route: '/invoices/view/<id>' -> Triggered by "View" button or clicking an invoice number
 @invoices_bp.route('/view/<int:invoice_id>', methods=['GET'])
 def view_invoice(invoice_id):
+    """Renders full printable GST tax invoice details sheet and ensures PDF exists."""
     conn = get_db()
     company = get_company_settings()
     try:
@@ -324,8 +333,10 @@ def view_invoice(invoice_id):
     finally:
         conn.close()
 
+# Route: '/invoices/download/<id>' -> Triggered by "PDF" / "Download PDF" button
 @invoices_bp.route('/download/<int:invoice_id>', methods=['GET'])
 def download_invoice(invoice_id):
+    """Streams the ReportLab-generated GST invoice PDF as a file download."""
     conn = get_db()
     try:
         cursor = conn.cursor()
@@ -348,6 +359,7 @@ def download_invoice(invoice_id):
     finally:
         conn.close()
 
+# Route: '/invoices/delete/<id>' -> Triggered by "Delete" / "Delete Invoice" button
 @invoices_bp.route('/delete/<int:invoice_id>', methods=['POST'])
 def delete_invoice(invoice_id):
     """
